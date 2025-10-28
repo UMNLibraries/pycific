@@ -1,13 +1,14 @@
 from abc import ABC, abstractmethod
 from functools import cached_property
 from typing import Mapping, Self
+import json
 
 from pydantic import BaseModel
 
-from pyrsistent import freeze, pmap, pvector
+from pyrsistent import freeze, thaw, pmap, pvector
 from pyrsistent._pmap import PMap
 
-from returns.result import Result, safe
+from returns.result import Result, Success, Failure
 
 class ValidationError(ValueError):
     pass
@@ -18,7 +19,7 @@ class ValidatedStr(str, ABC):
         try:
             self._validate()
         except Exception as e:
-            raise ValidationError('Attempt to validate input failed during ValidatedStr instantiation')
+            raise ValidationError(f'Attempt to validate input "{value}" failed during ValidatedStr instantiation')
         return self
 
     @abstractmethod
@@ -26,9 +27,12 @@ class ValidatedStr(str, ABC):
         ...
 
     @classmethod
-    @safe
     def factory(cls, value) -> Result[Self, ValidationError]:
-        return cls(value)
+        try: 
+            validated = cls(value)
+        except Exception as e:
+            return Failure(e)
+        return Success(validated)
 
 class ValidatedPMap(PMap, ABC):
     def __new__(cls, initial:Mapping={}, pre_size=0, *args, **kwargs):
@@ -55,9 +59,12 @@ class ValidatedPMap(PMap, ABC):
         return self
 
     @classmethod
-    @safe
     def factory(cls, initial:Mapping={}, pre_size=0, *args, **kwargs) -> Result[Self, ValidationError]:
-        return cls(initial, pre_size=pre_size, *args, **kwargs)
+        try: 
+            validated = cls(initial, pre_size=pre_size, *args, **kwargs)
+        except Exception as e:
+            return Failure(e)
+        return Success(validated)
 
     @abstractmethod
     def _validate(self):
@@ -66,6 +73,9 @@ class ValidatedPMap(PMap, ABC):
     @cached_property
     def validated(self):
         return self._validate()
+
+    def json_dumps(self, *args, **kwargs) -> str:
+        return json.dumps(thaw(self), *args, **kwargs)
 
     @classmethod
     def _turbo_mapping(cls, initial:Mapping={}, pre_size=0):

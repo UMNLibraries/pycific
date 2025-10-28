@@ -40,6 +40,8 @@ def example():
 def test_types(example):
     for type in [PMap, ValidatedPMap, ExampleMap]:
         assert isinstance(example, type)
+
+    assert isinstance(example.json_dumps(), str)
     
     assert isinstance(example.foo, str)
 
