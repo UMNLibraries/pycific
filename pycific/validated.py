@@ -14,22 +14,23 @@ class ValidationError(ValueError):
     pass
 
 class ValidatedStr(str, ABC):
-    def __new__(cls, value):
+    def __new__(cls, value, *args, **kwargs):
+        #self = super().__new__(cls, value, *args, **kwargs)
         self = super().__new__(cls, value)
         try:
-            self._validate()
+            self._validate(*args, **kwargs)
         except Exception as e:
             raise ValidationError(f'Attempt to validate input "{value}" failed during ValidatedStr instantiation')
         return self
 
     @abstractmethod
-    def _validate(self):
+    def _validate(self, *args, **kwargs):
         ...
 
     @classmethod
-    def factory(cls, value) -> Result[Self, ValidationError]:
+    def factory(cls, value, *args, **kwargs) -> Result[Self, ValidationError]:
         try: 
-            validated = cls(value)
+            validated = cls(value, *args, **kwargs)
         except Exception as e:
             return Failure(e)
         return Success(validated)
