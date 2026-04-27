@@ -61,7 +61,6 @@ def test_factory():
             raise Exception(f'Attempt to validate {invalid_numeric_str} should have raised an exception')
         case Failure(ValidationError as validation_error):
             assert isinstance(validation_error, Exception)
-            #print(f'{validation_error=}')
 
     match StrInList.factory('baz', valid_list=['foo','bar']):
         case Success(StrInList() as invalid_str_in_list):

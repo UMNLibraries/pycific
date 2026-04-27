@@ -5,19 +5,24 @@ description = "Pacific python programming via validation and immutability"
 authors = [
     {name = "David Naughton"}
 ]
-license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.12,<4.0"
-dependencies = [
-    "pyrsistent (>=0.20.0,<0.21.0)",
-    "pydantic (>=2.11.7,<3.0.0)",
-    "returns (>=0.26.0,<0.27.0)"
-]
 
 [tool.poetry]
+license = "MIT"
+packages = [{include = "pycific", from = "src"}]
+
+[tool.poetry.dependencies]
+python = ">=3.12,<4.0"
+pyrsistent = ">=0.20.0,<0.21.0"
+pydantic = ">=2.11.7,<3.0.0"
+returns = ">=0.26.0,<0.27.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.4.1"
+pytest-srcpaths = "^1.2.1"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
