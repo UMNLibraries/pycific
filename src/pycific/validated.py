@@ -36,7 +36,9 @@ class ValidatedStr(str, ABC):
         return Success(validated)
 
 class ValidatedPMap(PMap, ABC):
-    def __new__(cls, initial:Mapping={}, pre_size=0, *args, **kwargs):
+    def __new__(cls, initial: Mapping | None = None, pre_size: int = 0, *args, **kwargs):
+        if initial is None:
+            initial = {}
 
         # Ensure that all values within the initial Mapping are pyrsistent (immutable):
         initial_with_frozen_values = {k: freeze(v) for k,v in initial.items()}
@@ -59,7 +61,10 @@ class ValidatedPMap(PMap, ABC):
         return self
 
     @classmethod
-    def factory(cls, initial:Mapping={}, pre_size=0, *args, **kwargs) -> Result[Self, ValidationError]:
+    def factory(cls, initial: Mapping | None = None, pre_size=0, *args, **kwargs) -> Result[Self, ValidationError]:
+        if initial is None:
+            initial = {}
+
         try: 
             validated = cls(initial, pre_size=pre_size, *args, **kwargs)
         except Exception as e:
@@ -78,7 +83,10 @@ class ValidatedPMap(PMap, ABC):
         return json.dumps(thaw(self), *args, **kwargs)
 
     @classmethod
-    def _turbo_mapping(cls, initial:Mapping={}, pre_size=0):
+    def _turbo_mapping(cls, initial: Mapping | None = None, pre_size: int = 0):
+        if initial is None:
+            initial = {}
+
         # TODO: Add explanation for copying and pasting this function from pyrsistent.
         if pre_size:
             size = pre_size
