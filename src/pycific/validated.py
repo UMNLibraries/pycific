@@ -39,18 +39,17 @@ class ValidatedPMap(PMap, ABC):
     def __new__(cls, initial:Mapping={}, pre_size=0, *args, **kwargs):
 
         # Ensure that all values within the initial Mapping are pyrsistent (immutable):
-        for k, v in initial.items():
-            initial[k] = freeze(v)
+        initial_with_frozen_values = {k: freeze(v) for k,v in initial.items()}
 
-        initial, buckets = cls._turbo_mapping(initial, pre_size)
+        initial_turbo_mapped, buckets = cls._turbo_mapping(initial_with_frozen_values, pre_size)
 
         #return PMap(len(initial), pvector().extend(buckets))
-        self = super().__new__(cls, len(initial), pvector().extend(buckets), *args, **kwargs)
+        self = super().__new__(cls, len(initial_turbo_mapped), pvector().extend(buckets), *args, **kwargs)
 
         try:
             self._validate()
             # TODO: Explain why we don't use the following, due to pyrsistent confusion in the case of validation errors.
-            # Also explain why we wanted to use it, to cahce the reuslt right away.
+            # Also explain why we wanted to use it, to cache the reuslt right away.
             #valid = self.validated
         # TODO: Explain why we don't use pydantic's validation error, which is because other pyrsistent or other things
         # may also throw errors/exceptions. We just catch all of them and report that the attempt to validate failed.

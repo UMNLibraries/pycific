@@ -67,6 +67,16 @@ def test_inclusion_exclusion(example):
     # Verify that extra, unvalidated fields are included:
     assert isinstance(example.extra, PMap)
 
+def test_revalidation(example):
+    # It should be possible to create a ValidatedPMap from a PMap, even a ValidatedPMap:
+    revalidated_example = ExampleMap(example)
+    for type in [PMap, ValidatedPMap, ExampleMap]:
+        assert isinstance(revalidated_example, type)
+    # Revalidation should not change the object's structure or values...
+    assert revalidated_example == example
+    # ...but revalidation will return a new object:
+    assert revalidated_example is not example
+
 def test_missing_key():
     with pytest.raises(ValidationError):
         missing_key_example = ExampleMap({'foo': 'kung', 'bar': [1, 2, 3]})
