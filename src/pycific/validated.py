@@ -15,6 +15,9 @@ class ValidationError(ValueError):
 
 class ValidatedStr(str, ABC):
     def __new__(cls, value, *args, **kwargs):
+        if isinstance(value, cls):
+            return value
+
         #self = super().__new__(cls, value, *args, **kwargs)
         self = super().__new__(cls, value)
         try:
@@ -37,6 +40,9 @@ class ValidatedStr(str, ABC):
 
 class ValidatedPMap(PMap, ABC):
     def __new__(cls, initial: Mapping | None = None, pre_size: int = 0, *args, **kwargs):
+        if isinstance(initial, cls):
+            return initial
+
         if initial is None:
             initial = {}
 

@@ -3,6 +3,7 @@ from typing import Mapping, Sequence
 import pytest
 
 from pycific.validated import ValidatedPMap, ValidatedPMapSpec, ValidationError
+from pyrsistent import pmap
 #from pyrsistent.typing import PMap
 from pyrsistent._pmap import PMap
 from pyrsistent._pvector import PVector
@@ -67,15 +68,20 @@ def test_inclusion_exclusion(example):
     # Verify that extra, unvalidated fields are included:
     assert isinstance(example.extra, PMap)
 
+def test_pmap_input():
+    pmap_input_example = ExampleMap(pmap(example_dict))
+    for type in [PMap, ValidatedPMap, ExampleMap]:
+        assert isinstance(pmap_input_example, type)
+
 def test_revalidation(example):
-    # It should be possible to create a ValidatedPMap from a PMap, even a ValidatedPMap:
     revalidated_example = ExampleMap(example)
     for type in [PMap, ValidatedPMap, ExampleMap]:
         assert isinstance(revalidated_example, type)
-    # Revalidation should not change the object's structure or values...
+    # Revalidating an instance of a ValidatedPMap subclass against its own class
+    # should return the same instance, instead of creating a new one:
+    assert revalidated_example is example
+    # ...and should leave its values unchanged:
     assert revalidated_example == example
-    # ...but revalidation will return a new object:
-    assert revalidated_example is not example
 
 def test_missing_key():
     with pytest.raises(ValidationError):

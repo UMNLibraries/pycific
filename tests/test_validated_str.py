@@ -29,6 +29,17 @@ def test_types():
         assert isinstance(str_in_list, type)
     assert str_in_list == 'foo'
 
+def test_revalidation():
+    str_in_list = StrInList('foo', valid_list=['foo','bar'])
+    revalidated_str_in_list = StrInList(str_in_list, valid_list=['foo','bar'])
+    for type in [str, ValidatedStr, StrInList]:
+        assert isinstance(revalidated_str_in_list, type)
+    # Revalidating an instance of a ValidatedStr subclass against its own class
+    # should return the same instance, instead of creating a new one:
+    assert revalidated_str_in_list is str_in_list
+    # ...and should leave its values unchanged:
+    assert revalidated_str_in_list == str_in_list
+
 def test_int_input():
     numstr = NumericStr(123)
     for type in [str, ValidatedStr, NumericStr]:
